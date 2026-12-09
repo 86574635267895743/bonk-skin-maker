@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonk Skin Maker</title>
+<meta name="description" content="Turn any picture into a Bonk.io skin. Free, runs in your browser, nothing is uploaded.">
+<meta property="og:title" content="Bonk Skin Maker"><meta property="og:description" content="Turn any picture into a Bonk.io skin, right in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2323424a'/%3E%3Cpath d='M16 26C2 16 9 6 16 12c7-6 14 4 0 14z' fill='%23f2d98b'/%3E%3C/svg%3E">
+<style>
+/* VOICE everyday, playful
+   IDEA a character-select screen whose room is lit by the skin
+   PICTURE the live ball, very large, with in-game sizes beside it
+   COLOUR field and buttons come from the current skin; controls sit on plain white or near-black
+   TYPE Dela Gothic One + Figtree
+   LAYOUT ball left and sticky, parts right; on a phone the ball stays pinned on top */
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131316);--ink:light-dark(#17171b,#f3f3f5);--soft:light-dark(#f0f0f2,#222227);--line:light-dark(#c9c9d0,#46464f);--field:#23424a;--hot:#f2d98b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr);min-height:100vh}
+.stage{background:var(--field);color:#fff;transition:background .25s}
+.pin{position:sticky;top:0;display:grid;gap:18px;align-content:center;justify-items:center;min-height:min(100vh,900px);padding:24px clamp(16px,3vw,48px)}
+h1{font:400 clamp(26px,3vw,38px)/1.05 'Dela Gothic One',system-ui,sans-serif;margin:0;justify-self:start}
+h2{font-size:17px;font-weight:600;margin:0}
+svg{display:block;width:100%;height:auto}
+.ball{width:min(100%,56vh,520px);min-width:200px}
+.ballrow{display:flex;gap:14px;justify-content:center;align-items:center;width:100%}
+.mini{display:flex;gap:14px;align-items:center;font-size:14px}
+.mini div{width:48px}.mini div+div{width:30px}
+button,.go,input{font:inherit;color:inherit}
+button,.go{min-height:44px;border:0;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer;background:var(--soft);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stage :focus-visible{outline-color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.stage button{background:#ffffff26;color:#fff}.stage button:hover:enabled{background:#ffffff3d}
+.stage .big,.stage .go{background:var(--hot);color:#111}.stage .big:hover,.go:hover{background:#fff}
+.name{display:flex;gap:10px;align-items:center}
+.name input{width:13em;min-height:44px;border:1px solid #ffffff80;border-radius:10px;background:#0003;padding:0 12px;color:#fff;font-size:16px}
+#say{min-height:1.5em;margin:0;font-size:15px;text-align:center}
+.panel{padding:24px clamp(16px,3vw,44px) 56px;display:grid;gap:26px;align-content:start}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lock{font-size:14px;padding:4px 12px}.lock[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.opt{flex-direction:column;justify-content:flex-start;gap:4px;padding:6px 4px;font-weight:400;font-size:13px;line-height:1.2;background:none;border:2px solid transparent}
+.opt:hover{background:var(--soft)}.opt[aria-pressed=true]{border-color:var(--ink);font-weight:600;background:var(--soft)}
+.opt svg{width:62px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font-weight:400;border:2px solid transparent}.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.tone{width:44px;padding:0;border-radius:50%;border:2px solid var(--line)}.tone[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.hue{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;gap:10px;min-height:44px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:18px;margin:0;border-radius:9px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #17171b}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #17171b}
+.empty{margin:0;font-size:15px}
+.keep{position:relative}.keep .x{position:absolute;top:-6px;right:-2px;min-height:28px;width:28px;padding:0;border-radius:50%;font-size:15px;background:var(--ink);color:var(--bg)}.keep .opt{width:100%}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}.stage{display:contents}.pin{display:contents}
+ h1,.ballrow,.acts,.name,#say{background:var(--field);color:#fff;padding-inline:16px}
+ h1{padding-top:16px;justify-self:stretch}.ballrow{position:sticky;top:0;z-index:2;padding-block:10px}.ball{width:min(46vw,200px);min-width:0}.ballrow{flex-wrap:nowrap}.mini{flex-direction:column}.mini span{display:none}h1,.ballrow,.acts,.name{margin-bottom:-1px}.acts{padding-block:8px}.name{justify-content:center;padding-block:4px}#say{padding-bottom:10px}}
+@media(min-width:681px){.ballrow{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.stage{transition:none}}
+.tabs{display:flex;gap:6px;background:var(--field);padding:10px clamp(16px,3vw,48px) 0}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:10px;min-height:44px}.tabs a[aria-current]{background:#ffffff2e}.tabs a:focus-visible{outline-color:#fff}
+[hidden]{display:none!important}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,2vw,24px);width:100%;max-width:820px}
+figure{margin:0;text-align:center;font-size:15px}figure canvas{display:block;width:100%;aspect-ratio:1;border-radius:50%;margin-bottom:8px}#rp{cursor:grab;touch-action:none;background:#0003}
+.zoom{display:flex;gap:12px;align-items:center;width:min(100%,360px);min-height:44px}.say{min-height:3em;margin:0;font-size:15px;text-align:center;max-width:46ch}
+.bar{width:min(100%,420px);height:10px;border-radius:5px;background:#0004;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--hot)}
+.stage button[aria-pressed=true]{background:#fff;color:#111}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.drop.over{border-color:var(--ink);background:var(--soft)}
+.pickf{background:var(--ink);color:var(--bg);position:relative;overflow:hidden}.pickf:hover{background:var(--ink);opacity:.85}.pickf input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}.pickf:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.nk{display:flex;gap:12px;align-items:center}.nk b{width:1.5em;text-align:right}.tip{margin:0;max-width:60ch}.opt canvas{width:62px;height:62px}input.tone{height:44px;background:none;cursor:pointer;overflow:hidden}input.tone::-webkit-color-swatch-wrapper{padding:0}input.tone::-webkit-color-swatch{border:0;border-radius:50%}input.tone::-moz-color-swatch{border:0;border-radius:50%}
+@media(max-width:680px){#v-remake .stage,#v-remake .pin{display:grid}#v-remake .pin{position:static;min-height:0;padding:12px 16px 18px;gap:12px}#v-remake .pin>*{margin:0;padding-inline:0}}
+</style></head><body>
+<div id="v-remake" hidden>
+<main><section class="stage" aria-label="Picture and skin"><div class="pin">
+<h1>Bonk Skin Maker</h1>
+<div class="pair"><figure><canvas id="rp" width="512" height="512" tabindex="0" aria-label="Your picture. Drag to move it, arrow keys also work"></canvas><figcaption id="rpc">Drag to move</figcaption></figure>
+<figure><canvas id="rs" width="512" height="512" aria-label="The skin so far"></canvas><figcaption id="rsc">Your skin shows up here</figcaption></figure></div>
+<label class="zoom">Zoom <input type="range" id="rz" min="0" max="100" value="0" style="--track:#ffffff40"></label>
+<div class="bar" id="rbar" hidden><i></i></div>
+<div class="acts"><button class="big" id="rgo">Make skin</button><button id="rmore" hidden>Keep improving</button><button id="rfix" hidden aria-pressed="false">Fix a spot</button></div>
+<label class="name">Name <input id="rname" maxlength="24" value="My remake" autocomplete="off"></label>
+<div class="acts" id="rout" hidden><a class="go" id="radd" target="_blank" rel="noopener">Add to Bonk Leagues</a><button id="rcopy">Copy code</button></div>
+<p id="rsay" class="say" role="status"></p></div></section>
+<section class="panel" aria-label="Settings">
+<div><div class="head"><h2>Picture</h2></div><div class="drop" id="rdrop"><label class="go pickf">Choose a picture<input type="file" id="rf" accept="image/*"></label><span>or drop or paste one here. It stays on your device.</span></div></div>
+<div><div class="head"><h2>Colors</h2><button class="lock" id="rflat" aria-pressed="false">Show simplified</button></div>
+<label class="hue">How many <span class="nk"><input type="range" id="rk" min="2" max="10" value="5" style="--track:var(--soft)"><b id="rkn">5</b></span></label>
+<div class="chips" id="rpal"></div><p class="tip">Use the fewest that still look like your picture. Tap a color to change it on the skin.</p></div>
+<div><div class="head"><h2>Time</h2></div><div class="chips" id="rtime"><button class="chip" data-t="30" aria-pressed="false">Quick, 30 sec</button><button class="chip" data-t="90" aria-pressed="true">Good, 1½ min</button><button class="chip" data-t="240" aria-pressed="false">Best, 4 min</button></div></div>
+<div><div class="head"><h2>Saved remakes</h2></div><div class="row" id="rkept"></div></div>
+<div><div class="head"><h2>What works best</h2></div><p class="tip">Flat drawings, anime art with few colors, logos and screenshots of other skins. Zoom until the circle fits what you want. Photos and busy pictures come out rough, because a skin only has 16 shapes. If you remake someone's skin, credit them.</p></div>
+<p class="tip">Fan-made. Not affiliated with Bonk.io or Bonk Leagues.</p>
+</section></main></div>
+
+<script src="shapes.js"></script>
+<script>function encode(s){const b=[10,7,3,97,0,2,9,33,1],dv=new DataView(new ArrayBuffer(4)),f=v=>{dv.setFloat32(0,v);for(let i=0;i<4;i++)b.push(dv.getUint8(i));},c=h=>{const v=parseInt(h.slice(1),16);b.push(0,v>>16&255,v>>8&255,v&255);};
+ const l=[...s.layers].reverse();for(let i=0;i<16;i++){const q=l[i];if(!q){b.push(1);continue;}b.push(10);if(i)b.push(5);else b.push(7,5,97,108);b.push(0,1,q.id>>8,q.id&255);f(q.scale);f(q.angle);f(q.x);f(q.y);b.push(+q.flipX,+q.flipY);c(q.color);}
+ c(s.bg);return encodeURIComponent(btoa(String.fromCharCode(...b)));}
+window.Kit={encode};</script>
+<script id="engine-src">// Picture -> skin search, one chain per worker. Works in a browser worker and in Node (check-remake.cjs).
+// Everything is hard labels: each pixel wants one palette color, each layer wears one palette color.
+(function(root){const NOW=()=>globalThis.CLOCK?globalThis.CLOCK():Date.now();
+const Engine=function(atlas,prior,seed){
+ // atlas[id]={w,h,ox,oy,iw,ih,px(0..255)} drawn with a 2px margin; px scale k=(iw-4)/w
+ let sd=(seed*2654435761)>>>0||1;const R=()=>{sd^=sd<<13;sd^=sd>>>17;sd^=sd<<5;return(sd>>>0)/4294967296},G=()=>R()+R()+R()-1.5;
+ const A=[],B=[];for(let id=1;id<=115;id++){const a=atlas[id];if(!a||id===19)continue;const m=[];let w=a.iw,h=a.ih,p=a.px,k=(a.iw-4)/a.w,pad=2;for(;;){const q=new Uint8Array(w*h);for(let i=0;i<w*h;i++)q[i]=p[i]>127?1:0;m.push({w,h,k,q,ux:a.ox*k+pad,uy:a.oy*k+pad});if(w<14||h<8||m.length>5)break;const W=(w+1)>>1,H=(h+1)>>1,n=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let t=0;for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(2*x+i<w&&2*y+j<h)t+=p[(2*y+j)*w+2*x+i];n[y*W+x]=t/4}w=W;h=H;p=n;k/=2;pad/=2}
+  A[id]={w:a.w,h:a.h,ox:a.ox,oy:a.oy,e:Math.max(a.w,a.h),m};
+  // outline points with outward direction, in shape units
+  const o=[],W=a.iw,H=a.ih,K=(a.iw-4)/a.w;for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){const i=y*W+x;if(a.px[i]<=127||(a.px[i-1]>127&&a.px[i+1]>127&&a.px[i-W]>127&&a.px[i+W]>127))continue;let gx=0,gy=0;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){const t=a.px[i+v*W+u];gx-=u*t;gy-=v*t}if(gx||gy)o.push((x+.5-2)/K-a.ox,(y+.5-2)/K-a.oy,Math.atan2(gy,gx))}B[id]=Float32Array.from(o)}
+ const ids=Object.keys(A).map(Number),cum=[];let tot=0;{const c=Array(116).fill(prior.length/900+3);for(const p of prior)c[p[0]]++;for(const i of[99,52,100,45,43,50,51,57])c[i]*=1.6;for(const i of ids)cum.push(tot+=c[i])}
+ const pick=()=>{const z=R()*tot;let a=0,b=ids.length-1;while(a<b){const m=(a+b)>>1;if(cum[m]<z)a=m+1;else b=m}return ids[a]};
+ let cand=[],LV=[],C,K,n,T,W,edges,L=[],bc=0,E=0,below,above,cmp,lim=16,best=null,bE=1e9,wsum=1;const H=new Float64Array(16);
+ // call f(start,end,row mapping) for every covered pixel
+ const each=(l,f)=>{const a=A[l.id],u=30/n,c=Math.cos(l.a),s=Math.sin(l.a),is=1/l.s;let q=0;while(q+1<a.m.length&&u*is*a.m[q].k>1.5)q++;const m=a.m[q],k=m.k,px=m.q,mw=m.w;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<4;i++){const X=l.f*((i&1?a.w:0)-a.ox)*l.s,Y=((i&2?a.h:0)-a.oy)*l.s,r=l.x+c*X-s*Y,t=l.y+s*X+c*Y;if(r<x0)x0=r;if(r>x1)x1=r;if(t<y0)y0=t;if(t>y1)y1=t}
+  if(x0>15||x1<-15||y0>15||y1<-15)return;const iy0=Math.max(0,((y0+15)/u|0)-1),iy1=Math.min(n-1,((y1+15)/u|0)+1),bx0=Math.max(0,((x0+15)/u|0)-1),bx1=Math.min(n-1,((x1+15)/u|0)+1),dU=c*is*u*l.f*k,dV=-s*is*u*k;
+  for(let y=iy0;y<=iy1;y++){const yy=(y+.5)*u-15,hw2=225-yy*yy;if(hw2<=0)continue;const hw=Math.sqrt(hw2)/u;let a0=Math.max(bx0,Math.ceil(n/2-hw-.5)),a1=Math.min(bx1,Math.floor(n/2+hw-.5));const Y=yy-l.y,X=.5*u-15-l.x,U0=(c*X+s*Y)*is*l.f*k+m.ux,V0=(-s*X+c*Y)*is*k+m.uy;
+   if(dU>1e-9||dU<-1e-9){const p=-U0/dU,r=(m.w-.001-U0)/dU;a0=Math.max(a0,Math.ceil(Math.min(p,r)));a1=Math.min(a1,Math.floor(Math.max(p,r)))}else if(U0<0||U0>=m.w)continue;
+   if(dV>1e-9||dV<-1e-9){const p=-V0/dV,r=(m.h-.001-V0)/dV;a0=Math.max(a0,Math.ceil(Math.min(p,r)));a1=Math.min(a1,Math.floor(Math.max(p,r)))}else if(V0<0||V0>=m.h)continue;
+   if(a0<=a1)f(y*n,a0,a1,U0,V0,dU,dV,px,mw)}};
+ let acc=0;const score=(r,a0,a1,U,V,dU,dV,px,mw)=>{let z=0;for(let x=a0;x<=a1;x++){const i=r+x;if(above[i])continue;const u=(U+dU*x)|0,v=(V+dV*x)|0;if(px[v*mw+u]===1){const w=W[i];z+=w*C[below[i]*K+T[i]];H[T[i]]+=w}}acc+=z};
+ let base=0; // error of the skin without layer k
+ let EV=0;const ev=l=>{EV++;H.fill(0);acc=0;each(l,score);let b=1e9;for(let c=0;c<K;c++){let t=0;for(let j=0;j<K;j++)t+=H[j]*C[c*K+j];if(t<b){b=t;l.c=c}}return base+b-acc+l.s*0};
+ const paint=(l,buf,v)=>each(l,(r,a0,a1,U,V,dU,dV,px,mw)=>{for(let x=a0;x<=a1;x++)if(px[((V+dV*x)|0)*mw+((U+dU*x)|0)]===1)buf[r+x]=v});
+ const total=b=>{let e=0;for(let i=0;i<n*n;i++)if(W[i]>0)e+=W[i]*C[b[i]*K+T[i]];return e};
+ // L runs back to front. focus(k,skip): ready to score a layer in slot k (skip=1: L[k] is being replaced)
+ const focus=(k,skip)=>{below.fill(bc);for(let i=0;i<k;i++)paint(L[i],below,L[i].c);above.fill(0);cmp.set(below);for(let i=k+skip;i<L.length;i++){paint(L[i],above,1);paint(L[i],cmp,L[i].c)}base=total(cmp)};
+ const full=()=>{cmp.fill(bc);for(const l of L)paint(l,cmp,l.c);return total(cmp)};
+ const size=id=>{const p=prior[R()*prior.length|0];return Math.min(9.9,Math.max(.7/A[id].e,R()<.75&&p[0]===id?p[3]:(1.2*(70/1.2)**R())/A[id].e))};
+ const priorOf={};for(const p of prior)(priorOf[p[0]]=priorOf[p[0]]||[]).push(p);
+ const scaleFor=id=>{const q=priorOf[id];return q&&R()<.6?Math.max(.7/A[id].e,q[R()*q.length|0][3]*Math.exp(G()*.2)):size(id)};
+ const propose=()=>{const z=cand.length?R()*1.3:R();if(z>=1){const q=cand[cand.length*R()**1.5|0];return R()<.7?{...q}:{...q,x:q.x+G()*.3,y:q.y+G()*.3,s:q.s*Math.exp(G()*.04),a:q.a+G()*.05}}
+  if(z<.6&&edges.length){let e;for(let t=0;t<10;t++){e=(R()*edges.length/3|0)*3;const x=edges[e],y=edges[e+1],i=(y|0)*n+(x|0);if(!above[i]&&below[i]!==T[i])break}const same=L.length&&R()<.3,m=same&&L[R()*L.length|0],id=m?m.id:pick(),s=m?m.s*Math.exp(G()*.06):scaleFor(id),b=B[id],o=(R()*b.length/3|0)*3,f=R()<.5?1:-1,na=f>0?b[o+2]:Math.PI-b[o+2],a=edges[e+2]+(R()<.5?Math.PI:0)-na+G()*.12,bx=b[o]*f*s,by=b[o+1]*s,c=Math.cos(a),q=Math.sin(a),u=30/n;return{id,s,a,f,x:edges[e]*u-15-c*bx+q*by,y:edges[e+1]*u-15-q*bx-c*by,c:0}}
+  if(z<.72&&L.length){const m=L[R()*L.length|0],d=R()<.6?1.5:8;return{id:m.id,s:m.s*Math.exp(G()*.05),a:m.a+(R()<.6?G()*.1:G()*1.5),f:R()<.75?m.f:-m.f,x:m.x+G()*d,y:m.y+G()*d,c:0}}
+  if(z<.82&&prior.length){const p=prior[R()*prior.length|0];if(A[p[0]])return{id:p[0],x:p[1],y:p[2],s:Math.min(9.9,p[3]),a:p[4]*Math.PI/180,f:p[5]?-1:1,c:0}}
+  let i=0;for(let t=0;t<25;t++){i=R()*n*n|0;if(W[i]>0&&!above[i]&&below[i]!==T[i])break}const id=pick(),g=A[id],s=scaleFor(id),a=R()*6.2832,f=R()<.5?1:-1,lx=f*(R()*g.w-g.ox)*s,ly=(R()*g.h-g.oy)*s,c=Math.cos(a),q=Math.sin(a),u=30/n;return{id,s,a,f,x:(i%n+.5)*u-15-c*lx+q*ly,y:((i/n|0)+.5)*u-15-q*lx-c*ly,c:0}};
+ const mut=(l,h)=>{const r={...l},z=R();if(z<.07){const id=R()<.5&&L.length?L[R()*L.length|0].id:pick(),e=A[l.id].e*l.s;r.id=id;r.s=Math.min(9.9,e/A[id].e);return r}
+  // turn and resize around a point on the ball, so big shapes keep the edge that shows
+  const px=G()*9,py=G()*9,da=z<.55?G()*.35*h:0,ds=z>.3&&z<.8?Math.exp(G()*.3*h):1;let s=Math.min(9.9,Math.max(.5/A[l.id].e,l.s*ds));const k=s/l.s,c=Math.cos(da)*k,q=Math.sin(da)*k,X=l.x-px,Y=l.y-py;r.s=s;r.a=l.a+da;r.x=px+c*X-q*Y+G()*1.6*h;r.y=py+q*X+c*Y+G()*1.6*h;if(z>.985)r.f=-r.f;return r};
+ const search=(M,it,all)=>{let top=[];const add=q=>{q.e=ev(q);if(top.length<5||q.e<top[4].e){top.push(q);top.sort((a,b)=>a.e-b.e);if(top.length>5)top.pop()}};
+  // spotted shapes get their own race, so a blob can't crowd them out before they are lined up
+  let sp=[];if(all&&cand.length){for(const c of cand)add({...c});sp=top.slice(0,3);top=[]}for(let i=0;i<M;i++)add(propose());top.push(...sp);let b=top[0];for(let q of top){let h=.35;for(let i=0;i<it;i++){if(i%20===19)h*=.72;const r=mut(q,h);r.e=ev(r);if(r.e<q.e)q=r}if(q.e<b.e)b=q}return b};
+ const keep=()=>{if(E<bE-1e-9){bE=E;best={bc,l:L.map(l=>({...l}))}}};
+ return{hints(c){cand=c},count:()=>EV,
+  // levels:[{n,t,w,edges}] coarse to fine; cost K*K
+  setup(levels,cost,k,layers){LV=levels;C=Float64Array.from(cost);K=k;lim=layers},
+  run({lev,ms,skin,t0,t1,h0,h1,wild},tick){const V=LV[lev];n=V.n;T=V.t;W=V.w;edges=V.edges;below=new Uint8Array(n*n);above=new Uint8Array(n*n);cmp=new Uint8Array(n*n);wsum=0;for(let i=0;i<n*n;i++)wsum+=W[i];
+   const t=NOW(),end=t+ms;let last=t;L=skin?skin.l.map(l=>({...l})):[];if(skin)bc=skin.bc;else{const c=new Float64Array(K);for(let i=0;i<n*n;i++)c[T[i]]+=W[i];bc=R()<.5?c.indexOf(Math.max(...c)):R()*K|0}
+   best=null;bE=1e9;E=full();keep();
+   while(L.length<lim&&NOW()<end){const k=R()<.35?R()*(L.length+1)|0:L.length;focus(k,0);const l=search(400,60,1);if(l.e>=E-1e-9&&L.length>3){if(R()<.3)break;continue}L.splice(k,0,l);E=l.e;keep();if(NOW()-last>350){last=NOW();tick(best,bE/wsum)}}
+   for(;;){const now=NOW();if(now>=end)break;if(now-last>350){last=now;tick(best,bE/wsum);if(E>bE*1.12+wsum*.002){L=best.l.map(l=>({...l}));bc=best.bc;E=bE}}
+    const p=(now-t)/ms,tp=wsum*t0*(t1/t0)**p,h=h0*(h1/h0)**p,z=R(),N=L.length;
+    if(N<lim&&z<.15){const k=R()*(N+1)|0;focus(k,0);const l=search(250,40,R()<.4);if(l.e<E){L.splice(k,0,l);E=l.e}}
+    else if(z<.03+wild*.22){const k=R()*N|0,o=L[k],oE=E;let kk=k;L.splice(k,1);if(R()<.5)kk=R()*N|0;focus(kk,0);const l=search(wild>.5?240:160,40,R()<(lev?.6:.25));if(l.e<oE||R()<Math.exp((oE-l.e)/tp)){L.splice(kk,0,l);E=l.e}else L.splice(k,0,o)}
+    else if(z<.03+wild*.22+.08){const k=R()*N|0,o=L[k],kk=Math.max(0,Math.min(N-1,k+(R()<.7?(R()<.5?1:-1):(R()*N|0)-k)));if(kk===k)continue;L.splice(k,1);focus(kk,0);const l={...o};l.e=ev(l);if(l.e<=E||R()<Math.exp((E-l.e)/tp)){L.splice(kk,0,l);E=l.e}else L.splice(k,0,o)}
+    else if(z>.985){const o=bc;bc=R()*K|0;const e=full();if(e<=E)E=e;else bc=o}
+    else{const k=R()*N|0;if(!N)continue;focus(k,1);let l={...L[k]};l.e=ev(l);if(l.e>E)l={...L[k],e:E};for(let i=0;i<50;i++){const r=mut(l,h*(R()<.35?.2:1));r.e=ev(r);if(r.e<l.e||R()<Math.exp((l.e-r.e)/tp)){l=r;if(l.e<bE){L[k]=l;E=l.e;keep()}}}L[k]=l;E=l.e}
+    keep()}
+   // layers that change nothing go
+   L=best.l;bc=best.bc;E=bE;for(let k=L.length-1;k>=0;k--){const o=L.splice(k,1)[0],e=full();if(e>E+wsum*2e-6)L.splice(k,0,o);else E=e}
+   return{skin:{bc,l:L},err:E/wsum}}}};
+// picture -> palette + label maps. px: rgba or rgb bytes of a square picture, N wide
+const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,lab=(r,g,b)=>{r=lin(r);g=lin(g);b=lin(b);const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459945*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]};
+const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+const inBall=(i,N,r=.494)=>((i%N)-N/2+.5)**2+((i/N|0)-N/2+.5)**2<(N*r)**2;
+function labs(px,N,ch){const L=Array(N*N);for(let i=0;i<N*N;i++)L[i]=lab(px[i*ch],px[i*ch+1],px[i*ch+2]);return L}
+function palette(px,N,ch,k,L=labs(px,N,ch)){let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647,flat=[],all=[];for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const i=y*N+x;if(!inBall(i,N,.485))continue;if((x+y)%2===0){all.push(i);if(Math.max(d2(L[i-2],L[i+2]),d2(L[i-2*N],L[i+2*N]))<.0009)flat.push(i)}}const F=flat.length>all.length*.25?flat:all;
+ const c=[L[F[F.length/2|0]]];while(c.length<k){let b=-1,z=0;for(let t=0;t<600;t++){const i=F[rnd()*F.length|0];const v=Math.min(...c.map(q=>d2(q,L[i])))*(.4+rnd());if(v>b){b=v;z=i}}c.push(L[z])}
+ let g;for(let it=0;it<24;it++){g=c.map(()=>[]);for(const i of F){let b=9,z=0;for(let j=0;j<k;j++){const v=d2(c[j],L[i]);if(v<b){b=v;z=j}}g[z].push(i)}c.forEach((q,j)=>{if(g[j].length){const t=[0,0,0];for(const i of g[j])for(let w=0;w<3;w++)t[w]+=L[i][w];c[j]=t.map(v=>v/g[j].length)}})}
+ const out=[];g.forEach(q=>{if(!q.length)return;const m=w=>q.map(i=>px[i*ch+w]).sort((a,b)=>a-b)[q.length>>1];out.push([m(0),m(1),m(2)])});return out.filter((a,i)=>!out.slice(0,i).some(b=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<3))}
+function labels(px,N,ch,pal,L=labs(px,N,ch)){const c=pal.map(p=>lab(...p)),K=c.length,P=N*N,a=new Uint8Array(P),fl=new Uint8Array(P);for(let i=0;i<P;i++){let b=99;for(let j=0;j<K;j++){const v=d2(c[j],L[i]);if(v<b){b=v;a[i]=j}}}
+ // blurred edge pixels may only take a color that is flat nearby
+ const r=Math.max(1,N/256|0),q=Math.round(N/85);for(let y=r;y<N-r;y++)for(let x=r;x<N-r;x++){const i=y*N+x;let z=0;for(const d of[r,-r,r*N,-r*N,r+r*N,-r-r*N,r-r*N,r*N-r])z=Math.max(z,d2(L[i],L[i+d]));fl[i]=z<.0012&&d2(L[i],c[a[i]])<.004?1:0}
+ let m=Uint8Array.from(a);const cnt=new Int32Array(K);for(let y=q;y<N-q;y++)for(let x=q;x<N-q;x++){const i=y*N+x;if(fl[i])continue;cnt.fill(0);for(let v=-q;v<=q;v++)for(let u=-q;u<=q;u++)if(fl[i+v*N+u])cnt[a[i+v*N+u]]++;let b=99,k=-1;for(let j=0;j<K;j++)if(cnt[j]>=3){const e=d2(c[j],L[i]);if(e<b){b=e;k=j}}if(k>=0&&!(d2(c[a[i]],L[i])<.0015&&b>.02))m[i]=k}
+ for(let t=0;t<1;t++){const z=Uint8Array.from(m);for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){cnt.fill(0);for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)cnt[m[(y+v)*N+x+u]]++;if(cnt[m[y*N+x]]<3){let b=0;for(let j=1;j<K;j++)if(cnt[j]>cnt[b])b=j;z[y*N+x]=b}}m=z}return m}
+const EW=typeof process!=='undefined'&&+process.env.EW||1;
+function problem(m,N,pal,boost,sizes=[96,160,256]){const K=pal.length,c=pal.map(p=>lab(...p)),cost=[];for(let i=0;i<K;i++)for(let j=0;j<K;j++)cost.push(i===j?0:(Math.max(.1,Math.sqrt(d2(c[i],c[j])))**.45*1.25)**2);
+ const ct=new Float64Array(K);let tot=0;for(let i=0;i<N*N;i++)if(inBall(i,N)){ct[m[i]]++;tot++}const rare=Array.from(ct,v=>Math.min(3.5,Math.max(1,Math.sqrt(.03*tot/(v+1)))));
+ const levels=sizes.map(n=>{const t=new Uint8Array(n*n),w=new Float32Array(n*n),s=N/n,v=new Float64Array(K);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;v.fill(0);let b=0;for(let j=Math.floor(y*s);j<Math.ceil((y+1)*s)&&j<N;j++)for(let k=Math.floor(x*s);k<Math.ceil((x+1)*s)&&k<N;k++){v[m[j*N+k]]+=rare[m[j*N+k]];if(boost)b=Math.max(b,boost[j*N+k])}let z=0;for(let j=1;j<K;j++)if(v[j]>v[z])z=j;t[i]=z;if(inBall(i,n,.5-.8/n))w[i]=rare[z]*(1+7*b/255)}
+  const e=[],ew=new Float32Array(n*n),q=n/32|0;for(let y=3;y<n-3;y++)for(let x=3;x<n-3;x++){const i=y*n+x;if(!w[i]||(t[i]===t[i+1]&&t[i]===t[i+n]&&t[i]===t[i-1]&&t[i]===t[i-n])||!inBall(i,n,.48))continue;ew[i]=1;let gx=0,gy=0;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++)if(t[i+b*n+a]===t[i]){gx-=a;gy-=b}if(gx||gy)e.push(x+.5,y+.5,Math.atan2(gy,gx))}
+  const near=new Uint8Array(n*n);for(let i=n+1;i<n*n-n-1;i++)if(ew[i])near[i]=1;const w2=w.slice();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;if(!w[i])continue;let a=0,k=0;for(let b=-q;b<=q;b++)for(let d=-q;d<=q;d++){const Y=y+b,X=x+d;if(Y>=0&&X>=0&&Y<n&&X<n){a+=ew[Y*n+X];k++}}w2[i]=w[i]*(1+2*a/k);if(near[i])w2[i]*=EW}return{n,t,w:w2,edges:Float32Array.from(e)}});return{levels,cost,K}}
+const api={Engine,palette,labels,problem,labs};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Remake=api;
+})(typeof self!=='undefined'?self:this);
+// Which stock shape made this edge? Matches pairs of outline points on the shapes with pairs on the picture's color edges.
+(function(root){const NOW=()=>globalThis.CLOCK?globalThis.CLOCK():Date.now();const PI=Math.PI,Q=36,N=512,U=30/N,mpi=a=>{a%=PI;return a<0?a+PI:a},ad=(a,b)=>{const d=Math.abs(mpi(a)-mpi(b));return d<PI-d?d:PI-d};
+const REST=[1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,20,21,22,23,24,25,27,28,29,30,31,32,33,35,36,37,38,39,40,42,44,54,56,67,68,69,70,71,72,73,74,75,76,77,78,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,101,102,103,104];
+// flames get most of the workers: each hunts only a few kinds. fam=[worker, workers]
+const JOBS=[[52],[99,100],[45,51],[14,26,34,41,50,55,57,79,105,106,107,108,109,110,111,112,113,114,115],[52,43],REST,[46,47,48,49,99]],team=([i,n])=>n>=7?JOBS[i%7]:[...new Set(JOBS.filter((_,k)=>k%n===i).flat())];
+function trace(px,w,h,step){const v=(x,y)=>x<0||y<0||x>=w||y>=h?0:px[y*w+x]/255,M=2*w+8,key=(x,y)=>(y+2)*M+x+2,g=new Map(),put=(a,b)=>{const q=g.get(a);q?q.push(b):g.set(a,[b])};
+ for(let y=-1;y<h;y++)for(let x=-1;x<w;x++){const q=[v(x,y),v(x+1,y),v(x+1,y+1),v(x,y+1)],z=[];for(let i=0;i<4;i++)if((q[i]>.5)!==(q[(i+1)%4]>.5))z.push(i);if(!z.length)continue;const e=[key(2*x+1,2*y),key(2*x+2,2*y+1),key(2*x+1,2*y+2),key(2*x,2*y+1)];for(let i=0;i+1<z.length;i+=2){put(e[z[i]],e[z[i+1]]);put(e[z[i+1]],e[z[i]])}}
+ const pos=k=>{const X=k%M-2,Y=(k/M|0)-2;if(Y%2===0){const x=(X-1)/2,y=Y/2,p=v(x,y),r=v(x+1,y);return[x+(.5-p)/(r-p||1e-9),y]}const x=X/2,y=(Y-1)/2,p=v(x,y),r=v(x,y+1);return[x,y+(.5-p)/(r-p||1e-9)]};
+ const seen=new Set(),out=[];for(const s0 of g.keys()){if(seen.has(s0))continue;const q=[];let c=s0;for(;;){seen.add(c);q.push(pos(c));const n=g.get(c).find(t=>!seen.has(t));if(n===undefined)break;c=n}const n=q.length;if(n<8)continue;const s=q.map((_,i)=>{let x=0,y=0;for(let d=-2;d<=2;d++){const p=q[(i+d+n)%n];x+=p[0]/5;y+=p[1]/5}return[x,y]});const r=[s[0]];let acc=0;for(let i=1;i<=n;i++){const a=s[i-1],b=s[i%n];acc+=Math.hypot(a[0]-b[0],a[1]-b[1]);if(acc>=step){r.push(b);acc=0}}const m=r.length;if(m<6)continue;out.push(r.map((p,i)=>{const a=r[(i+m-2)%m],b=r[(i+2)%m];return[p[0],p[1],Math.atan2(b[1]-a[1],b[0]-a[0])]}))}return out}
+function Spot(atlas,seed,fam){let sd=(seed*2654435761+77)>>>0||1;const r=()=>{sd^=sd<<13;sd^=sd>>>17;sd^=sd<<5;return(sd>>>0)/4294967296},ri=n=>r()*n|0,G=()=>(r()+r()+r()+r()-2)*1.7;const S=[];
+ for(const id of team(fam)){const a=atlas[id];if(!a)continue;const k=(a.iw-4)/a.w,c=trace(a.px,a.iw,a.ih,k*Math.max(a.w,a.h)/384*1.5).map(C=>Float32Array.from(C.flatMap(p=>[(p[0]+.5-2)/k-a.ox,(p[1]+.5-2)/k-a.oy,p[2]])));const idx=[];c.forEach((C,i)=>{for(let j=0;j<C.length/3;j++)idx.push([i,j])});if(idx.length<10)continue;const ex=Math.max(a.w,a.h),tab=Array.from({length:2*Q*Q},()=>[]);
+  for(let z=Math.min(team(fam).length<30?40000:12000,idx.length*60);z--;){const[ci,i]=idx[ri(idx.length)],C=c[ci],m=C.length/3,j=(i+2+ri(Math.max(1,m>>1)))%m;let ax=C[i*3],ay=C[i*3+1],at=C[i*3+2],bx=C[j*3],by=C[j*3+1],bt=C[j*3+2];if(Math.hypot(ax-bx,ay-by)<.03*ex)continue;for(let f=0;f<2;f++){if(f){ax=-ax;bx=-bx;at=PI-at;bt=PI-bt}const ch=Math.atan2(by-ay,bx-ax),i1=(mpi(at-ch)/PI*Q|0)%Q,i2=(mpi(bt-ch)/PI*Q|0)%Q;if((i1<=0||i1>=Q-1)&&(i2<=0||i2>=Q-1))continue;tab[(f*Q+i1)*Q+i2].push(ci,i,j)}}S.push({id,c,tab,ex})}
+ const at=[];for(const s of S)at[s.id]=s;
+ return function(L,ms){const t0=NOW(),X=[],Y=[];for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){if(Math.hypot(x-256,y-256)>250)continue;if(L[y*N+x]!==L[y*N+x+1]){X.push(x+1);Y.push(y+.5)}if(L[y*N+x]!==L[y*N+x+N]){X.push(x+.5);Y.push(y+1)}}
+  const n=X.length;if(n<20)return[];const cell=Array.from({length:128*128},()=>[]);for(let i=0;i<n;i++)cell[(Y[i]>>2)*128+(X[i]>>2)].push(i);const ex=new Float32Array(n),ey=new Float32Array(n),et=new Float32Array(n),lin=new Float32Array(n);
+  for(let i=0;i<n;i++){let sx=0,sy=0,xx=0,yy=0,xy=0,m=0;const cx=X[i]>>2,cy=Y[i]>>2;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=cell[(cy+b)*128+cx+a];if(q)for(const j of q)if((X[j]-X[i])**2+(Y[j]-Y[i])**2<17.6){sx+=X[j];sy+=Y[j];xx+=X[j]*X[j];yy+=Y[j]*Y[j];xy+=X[j]*Y[j];m++}}sx/=m;sy/=m;xx=xx/m-sx*sx;yy=yy/m-sy*sy;xy=xy/m-sx*sy;const t=et[i]=mpi(.5*Math.atan2(2*xy,xx-yy));lin[i]=Math.sqrt((xx-yy)**2+4*xy*xy)/(xx+yy+1e-6);const d=-Math.sin(t)*(sx-X[i])+Math.cos(t)*(sy-Y[i]);ex[i]=X[i]-Math.sin(t)*d;ey[i]=Y[i]+Math.cos(t)*d}
+  const near=new Int32Array(N*N).fill(-1),nd=new Float32Array(N*N).fill(9);for(let i=0;i<n;i++)for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const x=(ex[i]|0)+a,y=(ey[i]|0)+b;if(x<0||y<0||x>=N||y>=N)continue;const d=Math.hypot(x+.5-ex[i],y+.5-ey[i]);if(d<nd[y*N+x]){nd[y*N+x]=d;near[y*N+x]=i}}
+  const score=(h,hit,tol)=>{const c=Math.cos(h.a),q=Math.sin(h.a),px=h.s/U,t2=tol*tol;let tot=0,inn=0,raw=0;for(const C of at[h.id].c){const m=C.length/3,st=Math.hypot(C[3]-C[0],C[4]-C[1])*px,sk=Math.max(1,1.6/Math.max(.01,st)|0),w=st*sk;let run=0,turn=0,pt=0,miss=9;for(let i=0;i<=m;i+=sk){let end=i+sk>m,ok=false,t=0;const lx=C[i%m*3]*h.f,ly=C[i%m*3+1],x=(h.x+h.s*(c*lx-q*ly)+15)/U,y=(h.y+h.s*(q*lx+c*ly)+15)/U;if((x-256)**2+(y-256)**2>62500){if(run>14){raw+=run;tot+=run*(.15+Math.min(1,turn/1.6))}run=turn=0;miss=9;continue}inn+=w;t=(h.f<0?PI-C[i%m*3+2]:C[i%m*3+2])+h.a;const e=near[(y|0)*N+(x|0)];ok=e>=0&&(ex[e]-x)**2+(ey[e]-y)**2<t2&&ad(et[e],t)<.3;
+    if(ok){if(miss<3&&run>0){const d=ad(t,pt);if(d>.03)turn+=d}run+=w;pt=t;miss=0;if(hit)hit.push(e)}if((!ok&&++miss>=2)||end){if(run>14){raw+=run;tot+=run*(.15+Math.min(1,turn/1.6))}run=turn=0}}}const fr=inn>0?Math.min(1,raw/inn):0;h.sc=tot*(1+2*fr*fr)-.06*Math.max(0,inn-raw);return h.sc};
+  let out=[],bar=45;while(NOW()-t0<ms*.65)for(let rep=0;rep<4;rep++){const i=ri(n);if(lin[i]<.75)continue;const D=8*22**r();let j=-1;for(let z=0;z<30;z++){const a=r()*2*PI,x=ex[i]+D*Math.cos(a)|0,y=ey[i]+D*Math.sin(a)|0;if(x<0||y<0||x>=N||y>=N)continue;const q=near[y*N+x];if(q>=0&&lin[q]>.75){j=q;break}}if(j<0)continue;const dx=ex[j]-ex[i],dy=ey[j]-ey[i],d=Math.hypot(dx,dy);if(d<6)continue;const ch=Math.atan2(dy,dx),i1=(mpi(et[i]-ch)/PI*Q|0)%Q,i2=(mpi(et[j]-ch)/PI*Q|0)%Q;if((i1<=0||i1>=Q-1)&&(i2<=0||i2>=Q-1))continue;
+   for(const s of S)for(let f=0;f<2;f++){if(NOW()-t0>ms*.7)break;const l=s.tab[(f*Q+i1)*Q+i2],m0=l.length/3;if(!m0)continue;const F=f?-1:1,off=ri(m0);for(let z=Math.min(m0,30);z--;){const o=(off+z)%m0*3,C=s.c[l[o]],p=l[o+1]*3,q=l[o+2]*3,ax=C[p]*F,ay=C[p+1],bx=C[q]*F,by=C[q+1],sc=d*U/Math.hypot(bx-ax,by-ay);if(sc>6||sc*s.ex<.8)continue;const an=ch-Math.atan2(by-ay,bx-ax),cc=Math.cos(an),nn=Math.sin(an),x=ex[i]*U-15-sc*(cc*ax-nn*ay),y=ey[i]*U-15-sc*(nn*ax+cc*ay),m=C.length/3,span=(l[o+2]-l[o+1]+m)%m;let bad=0;for(let w=1;w<=9&&bad<2;w++){const u=(l[o+1]+(span*w/10|0))%m*3,lx=C[u]*F,X=(x+sc*(cc*lx-nn*C[u+1])+15)/U,Y=(y+sc*(nn*lx+cc*C[u+1])+15)/U;if(X<0||Y<0||X>=N||Y>=N){bad=9;break}const k=near[(Y|0)*N+(X|0)];if(k<0||(ex[k]-X)**2+(ey[k]-Y)**2>6.8||ad(et[k],(f?PI-C[u+2]:C[u+2])+an)>.4)bad++}if(bad>=2)continue;const h={id:s.id,x,y,s:sc,a:an,f:F,sc:0};if(score(h,null,2)>bar){out.push(h);if(out.length>3000){out.sort((a,b)=>b.sc-a.sc);out.length=1500;bar=Math.max(bar,out[1499].sc)}}}}}
+  out.sort((a,b)=>b.sc-a.sc);{const z=[];for(const h of out){if(z.length>700)break;if(!z.some(k=>k.id===h.id&&k.f===h.f&&Math.abs(k.x-h.x)+Math.abs(k.y-h.y)<.35&&Math.abs(k.s/h.s-1)<.04))z.push(h)}out=z}
+  let k=0;for(;k<out.length&&NOW()-t0<ms;k++){let b=out[k];score(b,null,1.3);const e=b.s*at[b.id].ex;for(let z=0;z<130;z++){const q={...b},m=z<65?1:.35,da=G()*.1*m/Math.max(1,e*.5),ds=1+G()*.1*m/Math.max(1,e*.5);q.x+=G()*.06*m;q.y+=G()*.06*m;const px=r()<.66?(r()-.5)*24:q.x,py=(r()-.5)*24,cx=q.x-px,cy=q.y-py,co=Math.cos(da)*ds,si=Math.sin(da)*ds;q.x=px+co*cx-si*cy;q.y=py+si*cx+co*cy;q.a+=da;q.s*=ds;if(score(q,null,1.3)>b.sc)b=q}out[k]=b}out.length=k;
+  out.sort((a,b)=>b.sc-a.sc);const use=new Uint16Array(n+2),K=[];for(const h of out){if(K.length>=200)break;if(K.some(k=>k.id===h.id&&k.f===h.f&&Math.abs(k.x-h.x)+Math.abs(k.y-h.y)<.5&&Math.abs(k.s/h.s-1)<.05&&Math.cos(k.a-h.a)>.995))continue;const t=[];if(score(h,t,1.3)<20)continue;const u=[...new Set(t)];let nw=0;for(const e of u)if(use[e]<14)nw++;if(nw<u.length*.3)continue;for(const e of u)use[e]++;K.push(h)}return K.map(({id,x,y,s,a,f,sc})=>({id,x,y,s,a,f,sc}))}}
+const api={Spot};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SpotKit=api})(typeof self!=='undefined'?self:this);
+// who works on what: all start alone, then the best ones are shared and refined. go(i,job) -> {skin,err}
+(function(root){const WD=typeof process!=="undefined"&&+process.env.WD||1,T0=typeof process!=="undefined"&&+process.env.T0||.006,plan=async(n,ms,go,from,at=()=>{})=>{const st=from?[{f:.35,lev:1,t0:.0012,t1:.0002,h0:.5,h1:.15,wild:.7},{f:.35,lev:1,t0:.0006,t1:.00005,h0:.3,h1:.08,wild:.5},{f:.3,lev:2,t0:.0001,t1:.00001,h0:.12,h1:.02,wild:.15}]
+ :[{f:.28,lev:0,t0:T0,t1:.0006,h0:1,h1:.25,wild:WD},{f:.14,lev:0,t0:.0015,t1:.0002,h0:.5,h1:.15,wild:WD*.8},{f:.2,lev:1,t0:.0012,t1:.0002,h0:.4,h1:.15,wild:1},{f:.18,lev:1,t0:.0004,t1:.00005,h0:.25,h1:.06,wild:.7},{f:.2,lev:2,t0:.0001,t1:.00001,h0:.12,h1:.015,wild:.25}];
+ if(!from){at(-1,st.length);const r=await Promise.all([...Array(n)].map((_,i)=>go(i,{spot:1,ms:ms*.33})));
+  // best of each family, taking turns
+  const z=[];for(let k=0;k<200;k++)for(const l of r)if(l[k])z.push(l[k]);const h=[];for(const q of z){if(h.length>500)break;if(!h.some(k=>k.id===q.id&&k.f===q.f&&Math.abs(k.x-q.x)+Math.abs(k.y-q.y)<.4&&Math.abs(k.s/q.s-1)<.04))h.push(q)}plan.last=h;await Promise.all([...Array(n)].map((_,i)=>go(i,{hints:h})));ms*=.67}
+ let pool=from?[{skin:from,err:9}]:[],log=[];for(let s=0;s<st.length;s++){const{f,...j}=st[s];at(s,st.length);const r=await Promise.all([...Array(n)].map((_,i)=>go(i,{...j,ms:ms*f,skin:pool.length?pool[i%pool.length].skin:null})));r.sort((a,b)=>a.err-b.err);log.push(r[0].err.toFixed(4));pool=r.slice(0,Math.max(1,n>>Math.max(1,s)))}return{...pool[0],log}};
+if(typeof module!=='undefined'&&module.exports)module.exports=plan;else root.plan=plan})(typeof self!=='undefined'?self:this);
+</script>
+<script>{const $=i=>document.getElementById(i),SH=window.SHAPES,N=512,pc=$('rp').getContext('2d'),sc=$('rs').getContext('2d'),KEY='bonk-remake-v1';
+const hex=p=>'#'+p.map(v=>v.toString(16).padStart(2,'0')).join(''),say=t=>$('rsay').textContent=t;
+const path={};const paths=id=>path[id]||(path[id]=SH[id].q.map(d=>new Path2D(d)));
+function drawSkin(c,s,col,z){c.save();c.setTransform(z/30,0,0,z/30,z/2,z/2);c.clearRect(-15,-15,30,30);c.beginPath();c.arc(0,0,15,0,7);c.clip();c.fillStyle=col[s.bc];c.fillRect(-15,-15,30,30);for(const l of s.l){c.save();c.translate(l.x,l.y);c.rotate(l.a);c.scale(l.s*l.f,l.s);c.fillStyle=col[l.c];for(const p of paths(l.id))c.fill(p,'evenodd');c.restore()}c.restore()}
+// picture
+let img=null,vx=0,vy=0,zoom=1,pal=[],col=[],lab=null,flat=null,showFlat=false,res=null,busy=false,fix=false,boost=null,kept=[],ws=[],cur=0,secs=90,runCol=null,cap='Drag to move';
+const src=document.createElement('canvas');src.width=src.height=N;const xc=src.getContext('2d',{willReadFrequently:true});
+function place(){if(!img)return;const b=N/Math.min(img.width,img.height)*zoom,w=img.width*b,h=img.height*b,mx=Math.max(0,(w-N)/2),my=Math.max(0,(h-N)/2);vx=Math.max(-mx,Math.min(mx,vx));vy=Math.max(-my,Math.min(my,vy));xc.fillStyle='#fff';xc.fillRect(0,0,N,N);xc.imageSmoothingQuality='high';xc.drawImage(img,(N-w)/2+vx,(N-h)/2+vy,w,h)}
+function paint(){pc.clearRect(0,0,N,N);pc.save();pc.beginPath();pc.arc(256,256,256,0,7);pc.clip();if(showFlat&&flat)pc.drawImage(flat,0,0);else pc.drawImage(src,0,0);pc.restore()}
+const pixels=()=>xc.getImageData(0,0,N,N).data;
+let tm=0;function analyze(){clearTimeout(tm);if(!img)return;const px=pixels(),L=Remake.labs(px,N,4);pal=Remake.palette(px,N,4,+$('rk').value,L);lab=Remake.labels(px,N,4,pal,L);col=pal.map(hex);flat=document.createElement('canvas');flat.width=flat.height=N;const d=new ImageData(N,N);for(let i=0;i<N*N;i++){const p=pal[lab[i]];d.data.set([p[0],p[1],p[2],255],i*4)}flat.getContext('2d').putImageData(d,0,0);tm=0;swatches();paint()}
+const later=()=>{place();paint();clearTimeout(tm);tm=setTimeout(analyze,250)};
+function swatches(){const c=res?res.col:col;$('rpal').innerHTML=c.map((h,i)=>`<input type="color" class="tone" data-i="${i}" value="${h}" aria-label="Color ${i+1}">`).join('')}
+$('rpal').oninput=e=>{const i=+e.target.dataset.i;if(res){res.col[i]=e.target.value;if(busy&&runCol)runCol[i]=e.target.value;show();if(!busy)store()}else col[i]=e.target.value};
+function load(f){if(!f||!f.type.startsWith('image/'))return say('That file is not a picture.');if(busy)return say('Press Stop first, then choose another picture.');const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);const m=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,i.width*m|0);c.height=Math.max(1,i.height*m|0);c.getContext('2d').drawImage(i,0,0,c.width,c.height);setImg(c);say('Picture loaded. Fit it in the circle, then press Make skin.')};i.onerror=()=>say('This browser cannot open that picture. Try a PNG or JPG.');i.src=u}
+function setImg(c){img=c;vx=vy=0;zoom=1;$('rz').value=0;res=null;cur=0;setFix(false);boost=null;place();analyze();show()}
+$('rf').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+const R=$('v-remake');R.addEventListener('dragover',e=>{e.preventDefault();$('rdrop').classList.add('over')});R.addEventListener('dragleave',()=>$('rdrop').classList.remove('over'));R.addEventListener('drop',e=>{e.preventDefault();$('rdrop').classList.remove('over');load(e.dataTransfer.files[0])});
+addEventListener('paste',e=>{if(R.hidden)return;const f=[...e.clipboardData.files][0];if(f){e.preventDefault();load(f)}});
+const edited=()=>{if(busy)return false;if(res){res=null;cur=0;boost=null;setFix(false);show()}return true};
+$('rp').onpointerdown=e=>{if(!edited())return;const k=N/$('rp').clientWidth,x=e.clientX,y=e.clientY,a=vx,b=vy;$('rp').setPointerCapture(e.pointerId);$('rp').onpointermove=m=>{vx=a+(m.clientX-x)*k;vy=b+(m.clientY-y)*k;showFlat=false;$('rflat').setAttribute('aria-pressed',false);later()}};
+$('rp').onpointerup=$('rp').onpointercancel=()=>$('rp').onpointermove=null;
+$('rp').onkeydown=e=>{const d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(d&&edited()){e.preventDefault();vx+=d[0];vy+=d[1];later()}};
+$('rz').oninput=e=>{if(!edited())return;const z=8**(e.target.value/100),k=z/zoom;vx*=k;vy*=k;zoom=z;later()};
+$('rk').oninput=e=>{$('rkn').textContent=e.target.value;if(!edited())return;showFlat=true;$('rflat').setAttribute('aria-pressed',true);later()};
+$('rflat').onclick=()=>{showFlat=!showFlat;$('rflat').setAttribute('aria-pressed',showFlat);paint()};
+$('rtime').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;secs=+b.dataset.t;for(const q of $('rtime').children)q.setAttribute('aria-pressed',q===b)};
+// engine
+let atlas=null;function makeAtlas(){if(atlas)return atlas;atlas=[];const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});for(const id in SH){const s=SH[id],k=256/Math.max(s.w,s.h),w=Math.max(4,Math.round(s.w*k))+4,h=Math.max(4,Math.round(s.h*k))+4,q=(w-4)/s.w;c.width=w;c.height=h;x.setTransform(q,0,0,(h-4)/s.h,s.ox*q+2,s.oy*(h-4)/s.h+2);for(const p of paths(id))x.fill(p,'evenodd');const d=x.getImageData(0,0,w,h).data,a=new Uint8Array(w*h);for(let i=0;i<w*h;i++)a[i]=d[i*4+3];atlas[id]={w:s.w,h:s.h,ox:s.ox,oy:s.oy,iw:w,ih:h,px:a}}return atlas}
+const CODE=$('engine-src').textContent+`;let e,sp,lab;onmessage=({data:m})=>{if(m.init){sp=SpotKit.Spot(m.atlas,m.seed,m.fam);e=Remake.Engine(m.atlas,m.prior,m.seed);postMessage({done:1})}else if(m.levels){e.setup(m.levels,m.cost,m.K,16);lab=m.lab;postMessage({done:1})}else if(m.hints){e.hints(m.hints);postMessage({done:1})}else if(m.spot)postMessage({done:sp(lab,m.ms)});else postMessage({done:e.run(m,(s,err)=>postMessage({tick:s,err}))})}`;
+let blob=null,fail=null,onTick=()=>{};const ask=(w,m)=>new Promise((ok,no)=>{w.no=no;w.ok=ok;w.postMessage(m)});
+async function pool(){if(ws.length)return;blob=blob||URL.createObjectURL(new Blob([CODE],{type:'text/javascript'}));const small=matchMedia('(max-width:680px)').matches,n=Math.max(2,Math.min(small?4:8,(navigator.hardwareConcurrency||4)-1)),A=makeAtlas();ws=[...Array(n)].map(()=>{const w=new Worker(blob);w.onmessage=({data:d})=>d.tick?onTick(d.tick,d.err):w.ok(d.done);w.onerror=()=>w.no(Error('engine'));return w});await Promise.all(ws.map((w,i)=>ask(w,{init:1,atlas:A,prior:window.PRIOR,seed:(Math.random()*1e9|0)+i,fam:[i,n]})))}
+function kill(){const q=ws;ws=[];for(const w of q){w.terminate();w.no&&w.no(Error('stop'))}}
+function match(){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d',{willReadFrequently:true});drawSkin(x,res.skin,pal.map(hex),96);const a=x.getImageData(0,0,96,96).data;x.clearRect(0,0,96,96);x.imageSmoothingQuality='high';x.drawImage(src,0,0,96,96);const b=x.getImageData(0,0,96,96).data;let k=0,g=0;for(let y=0;y<96;y++)for(let z=0;z<96;z++)if((z-47.5)**2+(y-47.5)**2<47**2){const i=(y*96+z)*4;k++;if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))<=24)g++}return Math.round(100*g/k)}
+async function go(from){if(busy||!img)return;if(tm)analyze();busy=true;setFix(false);let best=1e9;const ms=(from?Math.max(25,secs*.5):secs)*1000,prob=Remake.problem(lab,N,pal,boost),start=from?res:null;prob.lab=lab;runCol=start?start.col:col.slice();show();say('Getting the shapes ready…');await new Promise(r=>setTimeout(r,30));
+ let t0=0,iv=0;try{await pool();await Promise.all(ws.map(w=>ask(w,prob)));if(start&&plan.last)await Promise.all(ws.map(w=>ask(w,{hints:plan.last})));t0=performance.now();let word='';iv=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms);$('rbar').firstChild.style.width=p*100+'%';const l=Math.ceil((1-p)*ms/1000);say(`${word} ${l?'About '+(l>90?Math.round(l/60)+' min':l+' sec')+' left.':'Nearly done.'}`)},300);
+  let last=0;onTick=(s,err)=>{if(err<best){best=err;const t=performance.now();res={skin:s,col:runCol,id:start&&start.id,name:$('rname').value};if(t-last>250){last=t;drawSkin(sc,s,runCol,N)}}};
+  const r=await plan(ws.length,ms,(i,j)=>ask(ws[i],j),start&&start.skin,s=>{best=1e9;word=['Spotting flames and other shapes.','Building the skin.','Building the skin.','Sharpening.','Final touches.'][(start?2:1)+s]||'Final touches.'});res={skin:r.skin,col:runCol,id:start&&start.id,name:$('rname').value};finish(false)}
+ catch(e){const stopped=e.message==='stop';if(!stopped){kill();console.error(e)}if(res&&res.skin)finish(true);else say(stopped?'Stopped.':'This browser could not run the skin engine. Try a recent Chrome, Edge, Firefox or Safari.')}
+ finally{clearInterval(iv);busy=false;boost=null;onTick=()=>{};swatches();show()}}
+function finish(st){const m=match();res.m=m;keep();say((st?'Stopped early. ':'Done. ')+m+'% of the skin matches your picture. '+(m<85?'Try Keep improving, or a different number of colors.':'Mark anything wrong with Fix a spot.'))}
+// saved
+const packOk=k=>k&&k.skin&&Array.isArray(k.skin.l)&&k.skin.l.length<17&&Array.isArray(k.col)&&k.col.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&k.col[k.skin.bc]&&k.skin.l.every(l=>SH[l.id]&&k.col[l.c]&&[l.x,l.y,l.s,l.a].every(Number.isFinite)&&Math.abs(l.f)===1);
+try{kept=JSON.parse(localStorage.getItem(KEY)||'[]').filter(packOk)}catch{}
+const store=()=>{const k=kept.find(q=>res&&q.id===res.id);if(k){k.col=res.col.slice();k.name=$('rname').value.trim()||'My remake'}try{localStorage.setItem(KEY,JSON.stringify(kept))}catch{}list()};
+function keep(){res.id=Date.now();kept.unshift({id:res.id,name:$('rname').value.trim()||'My remake',skin:JSON.parse(JSON.stringify({bc:res.skin.bc,l:res.skin.l.map(({id,x,y,s,a,f,c})=>({id,x,y,s,a,f,c}))})),col:res.col.slice()});kept.length=Math.min(kept.length,24);store()}
+function list(){const b=$('rkept');b.textContent='';if(!kept.length){b.innerHTML='<p class="empty" style="grid-column:1/-1">Every finished remake is saved here, in this browser.</p>';return}kept.forEach((k,i)=>{const d=document.createElement('div');d.className='keep';const o=document.createElement('button');o.className='opt';const c=document.createElement('canvas');c.width=c.height=124;drawSkin(c.getContext('2d'),k.skin,k.col,124);o.append(c,k.name);o.onclick=()=>{if(busy)return;setFix(false);res={skin:k.skin,col:k.col.slice(),id:k.id,old:true};$('rname').value=k.name;swatches();show();say('Saved remake opened. Change its colors or add it to Bonk Leagues.')};const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+k.name);x.onclick=()=>{kept.splice(i,1);store()};d.append(o,x);b.append(d)})}
+function encode(){const s={bg:res.col[res.skin.bc],layers:res.skin.l.map(l=>({id:l.id,scale:l.s,angle:((l.a*180/Math.PI)%360+360)%360,x:l.x,y:l.y,flipX:l.f<0,flipY:false,color:res.col[l.c]}))};return Kit.encode(s)}
+function link(){if(!res)return'';const k=encode();$('radd').href='https://bonkleagues.io/skins.html#'+encodeURIComponent(($('rname').value.trim()||'My remake').replace(/\|/g,' '))+'|Bonk%20Leagues%20Skin%20Editor|'+k;return k}
+$('rname').oninput=()=>{link();if(res&&!busy)store()};$('rcopy').onclick=async()=>{const k=link();try{await navigator.clipboard.writeText(k);say('Code copied.')}catch{say('Copying was blocked. Use Add to Bonk Leagues instead.')}};
+function show(){if(res&&res.skin){drawSkin(sc,res.skin,res.col,N);mark()}else{sc.clearRect(0,0,N,N);sc.beginPath();sc.arc(256,256,252,0,7);sc.setLineDash([14,12]);sc.lineWidth=4;sc.strokeStyle='#ffffff70';sc.stroke();sc.setLineDash([])}
+ $('rgo').textContent=busy?'Stop':res?'Start over':'Make skin';$('rbar').hidden=!busy;const ok=res&&res.skin&&!busy;$('rout').hidden=!ok;$('rmore').hidden=$('rfix').hidden=!ok||!!res.old;$('rsc').textContent=fix?'Paint over what is wrong':busy?'Your skin so far':res?'Your skin':'Your skin shows up here';$('rz').disabled=$('rk').disabled=busy;$('rmore').textContent=boost?'Fix marked spots':'Keep improving';if(ok)link()}
+// marking spots
+function setFix(v){fix=v;$('rfix').setAttribute('aria-pressed',v);$('rs').style.touchAction=v?'none':'';$('rs').style.cursor=v?'crosshair':''}
+function mark(){if(!boost||busy)return;const d=sc.getImageData(0,0,N,N);for(let i=0;i<N*N;i++)if(boost[i]){d.data[i*4]=d.data[i*4]*.5+127;d.data[i*4+1]*=.5;d.data[i*4+2]=d.data[i*4+2]*.5+90}sc.putImageData(d,0,0)}
+$('rfix').onclick=()=>{setFix(!fix);if(!fix&&boost){boost=null}show();say(fix?'Paint over the parts that look wrong, then press Fix marked spots.':'')};
+const dab=e=>{const r=$('rs').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*N,y=(e.clientY-r.top)/r.height*N;boost=boost||new Uint8Array(N*N);for(let j=Math.max(0,y-26|0);j<Math.min(N,y+26);j++)for(let i=Math.max(0,x-26|0);i<Math.min(N,x+26);i++)if((i-x)**2+(j-y)**2<676)boost[j*N+i]=255;show()};
+$('rs').onpointerdown=e=>{if(!fix||busy)return;$('rs').setPointerCapture(e.pointerId);dab(e);$('rs').onpointermove=dab};$('rs').onpointerup=$('rs').onpointercancel=()=>$('rs').onpointermove=null;
+$('rgo').onclick=()=>{if(busy)return kill();res=null;boost=null;if(!tm)col=pal.map(hex);swatches();go(false)};$('rmore').onclick=()=>go(true);
+// first picture: one of ours
+{const c=document.createElement('canvas');c.width=c.height=N;drawSkin(c.getContext('2d'),SAMPLE.skin,SAMPLE.col,N);setImg(c);say('This is a sample. Choose your own picture, or press Make skin to try it.')}
+list();
+// tabs
+const tab=()=>{const x=$('v-mixer'),m=!!x&&location.hash==='#mixer';if(x)x.hidden=!m;R.hidden=m;for(const a of document.querySelectorAll('.tabs a'))a.hash===(m?'#mixer':'#remake')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')};addEventListener('hashchange',tab);for(const a of document.querySelectorAll('.tabs a'))a.onclick=e=>{e.preventDefault();location.hash=a.hash;tab();scrollTo(0,0)};tab();setTimeout(()=>scrollTo(0,0))}
+</script></body></html>
